@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>إدارة العمال</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --royal-black: #0a0a0f;
+            --royal-dark: #14141c;
+            --royal-card: #1a1a25;
+            --royal-border: #2a2a3a;
+            --gold-bright: #FFD700;
+            --gold-light: #FFE55C;
+            --gold-dark: #B8860B;
+            --gold-deep: #8B6914;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-top: env(safe-area-inset-top, 0px);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        body {
+            background-color: var(--royal-black);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-top: var(--safe-top);
+        }
+        
+        .bg-glow {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 0%, rgba(255, 215, 0, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container-app {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 16px;
+            padding-bottom: calc(100px + var(--safe-bottom));
+        }
+        
+        .header {
+            text-align: center;
+            padding-top: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .logo-container {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 15px;
+        }
+        
+        .logo-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent, var(--gold-bright), transparent, var(--gold-bright), transparent);
+            animation: rotateRing 8s linear infinite;
+            padding: 2px;
+        }
+        
+        .logo-ring::before {
+            content: '';
+            position: absolute;
+            inset: 2px;
+            border-radius: 50%;
+            background: var(--royal-black);
+        }
+        
+        @keyframes rotateRing {
+            to { transform: rotate(360deg); }
+        }
+        
+        .logo-inner {
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--royal-dark), var(--royal-card));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: inset 0 0 20px rgba(255, 215, 0, 0.1);
+        }
+        
+        .app-title {
+            font-size: 32px;
+            font-weight: 900;
+            background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+        
+        .app-subtitle {
+            color: #888;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .currency-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .currency-dropdown {
+            background: var(--royal-card);
+            border: 1px solid var(--gold-dark);
+            color: var(--gold-bright);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-family: 'Cairo';
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+        }
+        
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: var(--royal-card);
+            border: 1px solid var(--royal-border);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--gold-bright);
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #888;
+            margin-top: 2px;
+        }
+        
+        .table-container {
+            background: var(--royal-card);
+            border: 1px solid var(--royal-border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .table-scroll {
+            overflow-x: auto;
+            max-height: 400px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+        
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        th {
+            background: linear-gradient(180deg, var(--gold-dark), var(--gold-deep));
+            color: var(--royal-black);
+            font-weight: 700;
+            padding: 12px 8px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        
+        td {
+            padding: 12px 8px;
+            text-align: center;
+            border-bottom: 1px solid var(--royal-border);
+            font-size: 13px;
+            color: #e0e0e0;
+        }
+        
+        tr:hover td {
+            background: rgba(255, 215, 0, 0.05);
+        }
+        
+        .worker-name {
+            color: var(--gold-bright);
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .day-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        
+        .day-present { background: #00c853; color: white; }
+        .day-absent { background: #d32f2f; color: white; }
+        .day-none { background: var(--royal-border); color: #666; }
+        .day-overtime { background: #2979ff; color: white; }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: #ff5252;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 5px;
+        }
+        
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold-dark) 100%);
+            color: var(--royal-black);
+            font-weight: 800;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 24px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+            transition: transform 0.1s;
+        }
+        
+        .btn-gold:active { transform: scale(0.98); }
+        .btn-gold i { margin-left: 8px; }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--royal-border);
+            color: #888;
+            font-weight: 700;
+            border-radius: 10px;
+            padding: 8px;
+            width: 100%;
+            cursor: pointer;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 16px;
+            padding-bottom: calc(16px + var(--safe-bottom));
+        }
+        
+        .modal-overlay.active { display: flex; }
+        
+        .modal-content {
+            background: var(--royal-card);
+            border: 1px solid var(--gold-dark);
+            border-radius: 20px 20px 0 0;
+            padding: 24px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--royal-border);
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--gold-bright);
+        }
+        
+        .close-btn {
+            background: var(--royal-border);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .input-group { margin-bottom: 16px; }
+        .input-label {
+            display: block;
+            color: var(--gold-light);
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .input-field {
+            width: 100%;
+            background: var(--royal-black);
+            border: 1px solid var(--royal-border);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: 'Cairo';
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .input-field:focus { outline: none; border-color: var(--gold-bright); }
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        
+        .info-card {
+            background: rgba(255, 215, 0, 0.05);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .info-card-label { color: #aaa; font-size: 12px; margin-bottom: 4px; }
+        .info-card-value { color: var(--gold-bright); font-size: 18px; font-weight: 700; }
+        .info-card-value.deduct { color: #ff5252; }
+        .info-card-value.add { color: #00e676; }
+        .info-card-sub { color: #aaa; font-size: 12px; margin-top: 4px; }
+        
+        .day-toggle {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+        }
+        
+        .day-toggle-btn {
+            padding: 10px 4px;
+            border-radius: 8px;
+            border: 1px solid var(--royal-border);
+            background: var(--royal-black);
+            color: #888;
+            font-weight: 700;
+            font-size: 11px;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .day-toggle-btn.active { background: #00c853; color: white; border-color: #00c853; }
+        .day-toggle-btn.absent { background: #d32f2f; color: white; border-color: #d32f2f; }
+        
+        .overtime-info-box {
+            background: rgba(41, 121, 255, 0.1);
+            border: 1px solid rgba(41, 121, 255, 0.3);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .overtime-info-box i {
+            color: #2979ff;
+            font-size: 20px;
+        }
+        
+        .overtime-info-text {
+            font-size: 13px;
+            color: #90caf9;
+            line-height: 1.6;
+        }
+        
+        .overtime-info-text strong {
+            color: #2979ff;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold-dark));
+            color: var(--royal-black);
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 8px 24px rgba(255, 215, 0, 0.4);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            opacity: 0;
+            text-align: center;
+            max-width: 90%;
+        }
+        
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            color: var(--royal-border);
+            margin-bottom: 15px;
+        }
+
+        .section-divider {
+            border-top: 1px dashed var(--royal-border);
+            margin: 20px 0;
+        }
+
+        .export-section {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            padding: 15px;
+            padding-bottom: calc(15px + var(--safe-bottom));
+            background: linear-gradient(180deg, transparent, var(--royal-black) 40%);
+            z-index: 50;
+        }
+        
+        .export-inner {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .days-summary-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .days-summary-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--royal-black);
+            border: 1px solid var(--royal-border);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        .chip-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .chip-dot.green { background: #00c853; }
+        .chip-dot.red { background: #d32f2f; }
+        .chip-dot.blue { background: #2979ff; }
+        
+        .chip-value {
+            font-weight: 700;
+            color: white;
+        }
+
+        .save-indicator {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-60px);
+            background: rgba(0, 200, 83, 0.9);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            z-index: 999;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(8px);
+        }
+        
+        .save-indicator.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                color: black !important;
+                background: white !important;
+                font-family: 'Arial', sans-serif;
+            }
+            .print-title {
+                text-align: center;
+                color: black !important;
+                margin-bottom: 20px;
+                display: block !important;
+                font-size: 24px;
+                font-weight: bold;
+            }
+            table { width: 100%; border-collapse: collapse; min-width: 100%; }
+            th, td { border: 1px solid #000; color: black !important; padding: 8px; font-size: 12px; }
+            th { background: #ddd !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .action-btn, .export-section, .btn-outline, .header, .stats-bar, .currency-selector, .save-indicator { display: none !important; }
+        }
+        
+        .print-title { display: none; }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    
+    <!-- مؤشر الحفظ التلقائي -->
+    <div class="save-indicator" id="saveIndicator">
+        <i class="fas fa-check-circle"></i>
+        <span>تم الحفظ تلقائياً</span>
+    </div>
+    
+    <div class="container-app">
+        <div class="header">
+            <div class="logo-container">
+                <div class="logo-ring"></div>
+                <div class="logo-inner">
+                    <svg width="60" height="60" viewBox="0 0 100 100">
+                        <g style="transform-origin: 50px 50px; animation: rotateRing 20s linear infinite;">
+                            <path d="M50 10 L55 10 L57 18 L65 20 L70 15 L75 20 L71 28 L76 35 L84 34 L84 40 L77 44 L79 52 L86 55 L83 61 L76 59 L71 65 L74 73 L68 76 L63 71 L56 74 L57 82 L51 84 L50 76 L49 84 L43 82 L44 74 L37 71 L32 76 L26 73 L29 65 L24 59 L17 61 L14 55 L21 52 L23 44 L16 40 L16 34 L24 35 L29 28 L25 20 L30 15 L35 20 L43 18 L45 10 Z" 
+                                  fill="none" stroke="#FFD700" stroke-width="2.5" stroke-linejoin="round"></path>
+                        </g>
+                        <circle cx="50" cy="50" r="22" fill="none" stroke="#FFD700" stroke-width="2.5"></circle>
+                        <line x1="50" y1="50" x2="50" y2="35" stroke="#FFD700" stroke-width="2.5" stroke-linecap="round"></line>
+                        <line x1="50" y1="50" x2="63" y2="50" stroke="#FFD700" stroke-width="2" stroke-linecap="round"></line>
+                        <circle cx="50" cy="50" r="2.5" fill="#FFD700"></circle>
+                    </svg>
+                </div>
+            </div>
+            <h1 class="app-title">إدارة العمال</h1>
+            <p class="app-subtitle">نظام متكامل لإدارة الحضور والأجور</p>
+        </div>
+
+        <div class="currency-selector">
+            <select class="currency-dropdown" id="currencySelect" onchange="changeCurrency()">
+                <option value="SYP">العملة: ليرة سورية (SYP)</option>
+                <option value="USD">العملة: دولار أمريكي (USD)</option>
+            </select>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-value" id="totalWorkers">0</div>
+                <div class="stat-label">إجمالي العمال</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="presentToday">0</div>
+                <div class="stat-label">الحضور اليوم</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalSalaries">0</div>
+                <div class="stat-label">إجمالي الأجور</div>
+            </div>
+        </div>
+
+        <div id="printArea">
+            <h2 class="print-title">تقرير إدارة العمال - <span id="printDate"></span></h2>
+            <div class="table-container">
+                <div class="table-scroll">
+                    <table id="workersTable">
+                        <thead>
+                            <tr>
+                                <th>م</th>
+                                <th>اسم العامل</th>
+                                <th>السبت</th>
+                                <th>الأحد</th>
+                                <th>الإثنين</th>
+                                <th>الثلاثاء</th>
+                                <th>الأربعاء</th>
+                                <th>الخميس</th>
+                                <th>أيام إضافية</th>
+                                <th>الأجر اليومي</th>
+                                <th>الصافي المستحق</th>
+                                <th>حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="workersTableBody"></tbody>
+                    </table>
+                    <div class="empty-state" id="emptyState">
+                        <i class="fas fa-users"></i>
+                        <p>لا يوجد عمال بعد</p>
+                        <p style="font-size: 12px; margin-top: 5px;">اضغط على "إضافة عامل جديد" للبدء</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-outline" onclick="clearAllWorkers()">
+            <i class="fas fa-trash"></i> مسح جميع العمال
+        </button>
+        
+        <button class="btn-gold" onclick="openAddWorkerModal()">
+            <i class="fas fa-user-plus"></i>
+            إضافة عامل جديد
+        </button>
+    </div>
+    
+    <div class="export-section">
+        <div class="export-inner">
+            <button class="btn-gold" style="margin: 0;" onclick="exportToPDF()">
+                <i class="fas fa-file-pdf"></i>
+                تحويل الجدول إلى ملف PDF
+            </button>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="addWorkerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">إضافة عامل جديد</h2>
+                <button class="close-btn" onclick="closeModal('addWorkerModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">اسم العامل</label>
+                <input type="text" class="input-field" id="workerName" placeholder="أدخل اسم العامل">
+            </div>
+            
+            <div class="input-row">
+                <div class="input-group">
+                    <label class="input-label">الأجر اليومي</label>
+                    <input type="number" class="input-field" id="dailyWage" value="100">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">ساعات العمل اليومية</label>
+                    <input type="number" class="input-field" id="workHours" value="8">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">أيام الأسبوع (اضغط: أخضر=حضور، أحمر=غياب)</label>
+                <div class="day-toggle" id="dayToggle"></div>
+            </div>
+            
+            <button class="btn-gold" onclick="addWorker()">
+                <i class="fas fa-check"></i>
+                تأكيد وإضافة
+            </button>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="manageWorkerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="manageWorkerTitle">إدارة العامل</h2>
+                <button class="close-btn" onclick="closeModal('manageWorkerModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <h3 style="color: #fff; margin-bottom: 15px; font-size: 16px;">البيانات الأساسية</h3>
+            
+            <div class="input-group">
+                <label class="input-label">اسم العامل</label>
+                <input type="text" class="input-field" id="editWorkerName" oninput="calculateDeductions()">
+            </div>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label class="input-label">الأجر اليومي</label>
+                    <input type="number" class="input-field" id="editDailyWage" oninput="calculateDeductions()">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">ساعات العمل اليومية</label>
+                    <input type="number" class="input-field" id="editWorkHours" oninput="calculateDeductions()">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">تعديل أيام الحضور</label>
+                <div class="day-toggle" id="editDayToggle"></div>
+            </div>
+
+            <div class="days-summary-row" id="daysSummary"></div>
+
+            <div class="section-divider"></div>
+
+            <h3 style="color: #fff; margin-bottom: 15px; font-size: 16px;">الخصومات والإضافات</h3>
+            
+            <div class="info-card">
+                <div class="info-card-label">الأجر الأساسي (حسب أيام الحضور)</div>
+                <div class="info-card-value" id="manageBaseSalary">0</div>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">ساعات التأخير</label>
+                <input type="number" class="input-field" id="lateHours" value="0" min="0" step="0.5" oninput="calculateDeductions()">
+                <div class="info-card" style="margin-top: 8px;">
+                    <div class="info-card-label">قيمة الخصم من التأخير</div>
+                    <div class="info-card-value deduct" id="lateDeduction">0</div>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">الساعات الإضافية (تُحسب كأيام)</label>
+                <input type="number" class="input-field" id="overtimeHours" value="0" min="0" step="0.5" oninput="calculateDeductions()">
+                <div class="overtime-info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <div class="overtime-info-text">
+                        كل <strong id="otHoursPerDay">8</strong> ساعات إضافية = <strong>يوم واحد</strong> إضافي يُدفع بأجر يوم كامل
+                    </div>
+                </div>
+                <div class="info-card" style="margin-top: 8px; border-color: rgba(41,121,255,0.3); background: rgba(41,121,255,0.05);">
+                    <div class="info-card-label">الأيام الإضافية المكتسبة</div>
+                    <div class="info-card-value add" id="overtimeDays" style="color: #2979ff;">0 يوم</div>
+                    <div class="info-card-sub">قيمة الأيام الإضافية: <span id="overtimeAmount" style="color: #00e676; font-weight: 700;">0</span></div>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">السحب / السلفة</label>
+                <input type="number" class="input-field" id="withdrawalAmount" value="0" min="0" oninput="calculateDeductions()">
+            </div>
+
+            <div class="section-divider"></div>
+            
+            <div class="info-card" style="background: rgba(255,215,0,0.15); border-color: var(--gold-bright);">
+                <div class="info-card-label" style="font-size: 14px; font-weight: 700;">تفصيل الحساب النهائي</div>
+                <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px;">
+                    <span style="color: #aaa;">أيام الحضور</span>
+                    <span id="detailPresentDays" style="color: #00e676; font-weight: 700;">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 13px;">
+                    <span style="color: #aaa;">+ أيام إضافية</span>
+                    <span id="detailOvertimeDays" style="color: #2979ff; font-weight: 700;">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 13px;">
+                    <span style="color: #aaa;">= إجمالي الأيام المدفوعة</span>
+                    <span id="detailTotalDays" style="color: var(--gold-bright); font-weight: 700;">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 13px; border-top: 1px dashed var(--royal-border); padding-top: 6px;">
+                    <span style="color: #aaa;">- خصم التأخير</span>
+                    <span id="detailLateDeduct" style="color: #ff5252; font-weight: 700;">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 4px; font-size: 13px;">
+                    <span style="color: #aaa;">- السحب / السلفة</span>
+                    <span id="detailWithdrawal" style="color: #ff5252; font-weight: 700;">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--gold-bright);">
+                    <span style="color: var(--gold-light); font-weight: 900; font-size: 15px;">الصافي النهائي المستحق</span>
+                    <span id="finalNetSalary" style="color: var(--gold-bright); font-weight: 900; font-size: 22px;">0</span>
+                </div>
+            </div>
+            
+            <button class="btn-gold" onclick="saveWorkerChanges()">
+                <i class="fas fa-save"></i>
+                تأكيد وحفظ التعديلات
+            </button>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+
+    <!-- مكتبات: html2canvas + jsPDF + html2pdf.bundle (html2pdf يتضمن html2canvas و jsPDF داخلياً) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- إضافة html2pdf لتحسين إنشاء وتنزيل PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+
+    <script>
+        let workers = [];
+        let currentWorkerIndex = -1;
+        let tempDayStatus = {};
+        let editTempDays = {};
+        let currentCurrency = 'SYP';
+        const daysOfWeek = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+        const daysShort = ['س', 'ح', 'ن', 'ث', 'ر', 'خ'];
+        
+        /* ========== نظام الحفظ التلقائي بـ localStorage ========== */
+        
+        const STORAGE_KEY = 'workers_management_app_data_v2';
+        
+        function saveDataToStorage() {
+            try {
+                const dataToSave = {
+                    workers: workers,
+                    currency: currentCurrency,
+                    savedAt: new Date().toISOString()
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+                showSaveIndicator();
+            } catch (e) {
+                console.warn('فشل في الحفظ:', e);
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                    const dataToSave = {
+                        workers: workers,
+                        currency: currentCurrency,
+                        savedAt: new Date().toISOString()
+                    };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+                    showSaveIndicator();
+                } catch (e2) {
+                    console.error('فشل نهائي في الحفظ:', e2);
+                }
+            }
+        }
+        
+        function loadDataFromStorage() {
+            try {
+                const savedData = localStorage.getItem(STORAGE_KEY);
+                if (savedData) {
+                    const parsed = JSON.parse(savedData);
+                    if (parsed.workers && Array.isArray(parsed.workers)) {
+                        workers = parsed.workers;
+                    }
+                    if (parsed.currency) {
+                        currentCurrency = parsed.currency;
+                        document.getElementById('currencySelect').value = currentCurrency;
+                    }
+                    return true;
+                }
+            } catch (e) {
+                console.warn('فشل في استرجاع البيانات:', e);
+            }
+            return false;
+        }
+        
+        function showSaveIndicator() {
+            const indicator = document.getElementById('saveIndicator');
+            indicator.classList.add('show');
+            clearTimeout(indicator._timeout);
+            indicator._timeout = setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 1500);
+        }
+        
+        window.addEventListener('beforeunload', function() {
+            saveDataToStorage();
+        });
+        
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden') {
+                saveDataToStorage();
+            }
+        });
+        
+        setInterval(function() {
+            if (workers.length > 0) {
+                saveDataToStorage();
+            }
+        }, 10000);
+        
+        /* ========== نهاية نظام الحفظ التلقائي ========== */
+        
+        function playSound() {
+            try {
+                let audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                let oscillator = audioContext.createOscillator();
+                let gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.1);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {}
+        }
+
+        function formatCurrency(amount) {
+            const symbol = currentCurrency === 'SYP' ? ' ل.س' : ' $';
+            const num = Number(amount) || 0;
+            return num.toFixed(0) + symbol;
+        }
+        
+        function changeCurrency() {
+            currentCurrency = document.getElementById('currencySelect').value;
+            saveDataToStorage();
+            renderTable();
+            updateStats();
+            if (currentWorkerIndex !== -1) {
+                calculateDeductions();
+            }
+            playSound();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            playSound();
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+        
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            playSound();
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            playSound();
+        }
+        
+        function openAddWorkerModal() {
+            document.getElementById('workerName').value = '';
+            document.getElementById('dailyWage').value = '100';
+            document.getElementById('workHours').value = '8';
+            tempDayStatus = {};
+            daysOfWeek.forEach((day, index) => tempDayStatus[index] = 'none');
+            renderDayToggle('dayToggle', tempDayStatus);
+            openModal('addWorkerModal');
+        }
+        
+        function renderDayToggle(containerId, statusObj) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            daysOfWeek.forEach((day, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'day-toggle-btn';
+                btn.innerHTML = `${daysShort[index]}<br><span style="font-size:9px">${day.substring(0, 3)}</span>`;
+                
+                if (statusObj[index] === 'present') btn.classList.add('active');
+                else if (statusObj[index] === 'absent') btn.classList.add('absent');
+                
+                btn.onclick = () => {
+                    if (statusObj[index] === 'none') statusObj[index] = 'present';
+                    else if (statusObj[index] === 'present') statusObj[index] = 'absent';
+                    else statusObj[index] = 'none';
+                    
+                    renderDayToggle(containerId, statusObj);
+                    if (containerId === 'editDayToggle') {
+                        calculateDeductions();
+                        renderDaysSummary();
+                    }
+                    playSound();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderDaysSummary() {
+            const container = document.getElementById('daysSummary');
+            const present = Object.values(editTempDays).filter(d => d === 'present').length;
+            const absent = Object.values(editTempDays).filter(d => d === 'absent').length;
+            const workHours = parseFloat(document.getElementById('editWorkHours').value) || 8;
+            const overtimeHours = parseFloat(document.getElementById('overtimeHours').value) || 0;
+            const overtimeDays = overtimeHours / workHours;
+
+            container.innerHTML = `
+                <div class="days-summary-chip">
+                    <span class="chip-dot green"></span>
+                    <span style="color: #aaa;">حضور:</span>
+                    <span class="chip-value">${present}</span>
+                </div>
+                <div class="days-summary-chip">
+                    <span class="chip-dot red"></span>
+                    <span style="color: #aaa;">غياب:</span>
+                    <span class="chip-value">${absent}</span>
+                </div>
+                <div class="days-summary-chip">
+                    <span class="chip-dot blue"></span>
+                    <span style="color: #aaa;">إضافية:</span>
+                    <span class="chip-value" style="color: #2979ff;">${overtimeDays % 1 === 0 ? overtimeDays : overtimeDays.toFixed(1)}</span>
+                </div>
+            `;
+        }
+        
+        function addWorker() {
+            const name = document.getElementById('workerName').value.trim();
+            const dailyWage = parseFloat(document.getElementById('dailyWage').value) || 0;
+            const workHours = parseFloat(document.getElementById('workHours').value) || 8;
+            
+            if (!name) { showToast('الرجاء إدخال اسم العامل'); return; }
+            if (dailyWage <= 0) { showToast('الرجاء إدخال أجر صحيح'); return; }
+            
+            workers.push({
+                id: Date.now(),
+                name: name,
+                dailyWage: dailyWage,
+                workHours: workHours,
+                days: {...tempDayStatus},
+                lateHours: 0,
+                overtimeHours: 0,
+                withdrawalAmount: 0
+            });
+            
+            saveDataToStorage();
+            renderTable();
+            updateStats();
+            closeModal('addWorkerModal');
+            showToast(`تم إضافة العامل: ${name}`);
+        }
+        
+        function deleteWorker(index) {
+            if (confirm(`هل أنت متأكد من حذف العامل: ${workers[index].name}؟`)) {
+                const name = workers[index].name;
+                workers.splice(index, 1);
+                saveDataToStorage();
+                renderTable();
+                updateStats();
+                showToast(`تم حذف العامل: ${name}`);
+                playSound();
+            }
+        }
+
+        function clearAllWorkers() {
+            if (workers.length === 0) {
+                showToast('لا يوجد عمال لمسحهم');
+                return;
+            }
+            if (confirm('هل أنت متأكد من مسح قائمة جميع العمال؟')) {
+                workers = [];
+                saveDataToStorage();
+                renderTable();
+                updateStats();
+                showToast('تم مسح جميع البيانات');
+                playSound();
+            }
+        }
+        
+        function calculateNetSalary(worker) {
+            const presentDays = Object.values(worker.days).filter(d => d === 'present').length;
+            const baseSalary = presentDays * worker.dailyWage;
+            const hourlyRate = worker.dailyWage / worker.workHours;
+            const lateDeduction = worker.lateHours * hourlyRate;
+            
+            const overtimeDays = worker.overtimeHours / worker.workHours;
+            const overtimeAmount = overtimeDays * worker.dailyWage;
+            
+            const totalDeductions = lateDeduction + worker.withdrawalAmount;
+            return baseSalary + overtimeAmount - totalDeductions;
+        }
+
+        function getOvertimeDays(worker) {
+            return worker.overtimeHours / worker.workHours;
+        }
+        
+        function renderTable() {
+            const tbody = document.getElementById('workersTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (workers.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            tbody.innerHTML = workers.map((worker, index) => {
+                const netSalary = calculateNetSalary(worker);
+                const otDays = getOvertimeDays(worker);
+                const otDaysDisplay = otDays % 1 === 0 ? otDays : otDays.toFixed(1);
+                
+                const daysHTML = daysOfWeek.map((day, dayIndex) => {
+                    const status = worker.days[dayIndex] || 'none';
+                    let className = 'day-box day-none';
+                    let icon = '—';
+                    if (status === 'present') { className = 'day-box day-present'; icon = '✓'; }
+                    else if (status === 'absent') { className = 'day-box day-absent'; icon = '✗'; }
+                    return `<td><span class="${className}">${icon}</span></td>`;
+                }).join('');
+                
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><span class="worker-name" onclick="openManageWorker(${index})">${worker.name}</span></td>
+                        ${daysHTML}
+                        <td>
+                            <span class="day-box day-overtime" style="width: auto; padding: 2px 8px; font-size: 12px;" title="${worker.overtimeHours} ساعة إضافية">${otDaysDisplay}</span>
+                        </td>
+                        <td style="color: var(--gold-light); font-weight: 700;">${formatCurrency(worker.dailyWage)}</td>
+                        <td style="color: var(--gold-bright); font-weight: 900;">${formatCurrency(netSalary)}</td>
+                        <td>
+                            <button class="action-btn" onclick="deleteWorker(${index})" title="حذف العامل">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function updateStats() {
+            document.getElementById('totalWorkers').textContent = workers.length;
+            const today = new Date().getDay();
+            const dayMap = {0: 1, 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 0};
+            const todayPresent = workers.filter(w => w.days[dayMap[today]] === 'present').length;
+            document.getElementById('presentToday').textContent = todayPresent;
+            const totalSalaries = workers.reduce((sum, w) => sum + calculateNetSalary(w), 0);
+            document.getElementById('totalSalaries').textContent = formatCurrency(totalSalaries);
+        }
+        
+        function openManageWorker(index) {
+            currentWorkerIndex = index;
+            const worker = workers[index];
+            
+            document.getElementById('manageWorkerTitle').textContent = `إدارة: ${worker.name}`;
+            document.getElementById('editWorkerName').value = worker.name;
+            document.getElementById('editDailyWage').value = worker.dailyWage;
+            document.getElementById('editWorkHours').value = worker.workHours;
+            
+            editTempDays = {...worker.days};
+            renderDayToggle('editDayToggle', editTempDays);
+            
+            document.getElementById('lateHours').value = worker.lateHours || 0;
+            document.getElementById('overtimeHours').value = worker.overtimeHours || 0;
+            document.getElementById('withdrawalAmount').value = worker.withdrawalAmount || 0;
+            
+            calculateDeductions();
+            renderDaysSummary();
+            openModal('manageWorkerModal');
+        }
+        
+        function calculateDeductions() {
+            if (currentWorkerIndex < 0) return;
+            
+            const dailyWage = parseFloat(document.getElementById('editDailyWage').value) || 0;
+            const workHours = parseFloat(document.getElementById('editWorkHours').value) || 8;
+            const lateHours = parseFloat(document.getElementById('lateHours').value) || 0;
+            const overtimeHours = parseFloat(document.getElementById('overtimeHours').value) || 0;
+            const withdrawalAmount = parseFloat(document.getElementById('withdrawalAmount').value) || 0;
+            
+            const presentDays = Object.values(editTempDays).filter(d => d === 'present').length;
+            const baseSalary = presentDays * dailyWage;
+            const hourlyRate = dailyWage / workHours;
+            
+            const overtimeDays = overtimeHours / workHours;
+            const overtimeAmount = overtimeDays * dailyWage;
+            
+            const lateDeduction = lateHours * hourlyRate;
+            const totalDeductions = lateDeduction + withdrawalAmount;
+            const totalPaidDays = presentDays + overtimeDays;
+            const finalNet = baseSalary + overtimeAmount - totalDeductions;
+            
+            document.getElementById('otHoursPerDay').textContent = workHours;
+            
+            document.getElementById('manageBaseSalary').textContent = formatCurrency(baseSalary);
+            document.getElementById('lateDeduction').textContent = formatCurrency(lateDeduction);
+            
+            const otDaysDisplay = overtimeDays % 1 === 0 ? overtimeDays : overtimeDays.toFixed(1);
+            document.getElementById('overtimeDays').textContent = otDaysDisplay + ' يوم';
+            document.getElementById('overtimeAmount').textContent = formatCurrency(overtimeAmount);
+            
+            document.getElementById('detailPresentDays').textContent = presentDays + ' يوم';
+            document.getElementById('detailOvertimeDays').textContent = otDaysDisplay + ' يوم';
+            document.getElementById('detailTotalDays').textContent = (totalPaidDays % 1 === 0 ? totalPaidDays : totalPaidDays.toFixed(1)) + ' يوم';
+            document.getElementById('detailLateDeduct').textContent = formatCurrency(lateDeduction);
+            document.getElementById('detailWithdrawal').textContent = formatCurrency(withdrawalAmount);
+            document.getElementById('finalNetSalary').textContent = formatCurrency(finalNet);
+        }
+        
+        function saveWorkerChanges() {
+            if (currentWorkerIndex < 0) return;
+            
+            const worker = workers[currentWorkerIndex];
+            worker.name = document.getElementById('editWorkerName').value.trim() || worker.name;
+            worker.dailyWage = parseFloat(document.getElementById('editDailyWage').value) || worker.dailyWage;
+            worker.workHours = parseFloat(document.getElementById('editWorkHours').value) || worker.workHours;
+            worker.days = {...editTempDays};
+            worker.lateHours = parseFloat(document.getElementById('lateHours').value) || 0;
+            worker.overtimeHours = parseFloat(document.getElementById('overtimeHours').value) || 0;
+            worker.withdrawalAmount = parseFloat(document.getElementById('withdrawalAmount').value) || 0;
+            
+            saveDataToStorage();
+            renderTable();
+            updateStats();
+            closeModal('manageWorkerModal');
+            showToast(`تم حفظ تعديلات: ${worker.name}`);
+        }
+        
+        // ===== دالة التصدير النهائية: إزالة قيود التمرير والـ thead اللاصق قبل الالتقاط =====
+        function exportToPDF() {
+            if (workers.length === 0) { showToast('لا يوجد بيانات للتصدير'); return; }
+
+            document.getElementById('printDate').textContent = new Date().toLocaleDateString('ar-EG');
+            const printArea = document.getElementById('printArea');
+
+            // clone area and clean UI controls
+            const clone = printArea.cloneNode(true);
+            clone.querySelectorAll('.action-btn, .btn-outline, .export-section, .btn-gold, .close-btn').forEach(el => el && el.remove());
+            const pTitle = clone.querySelector('.print-title'); if (pTitle) pTitle.style.display = 'block';
+            clone.style.background = '#ffffff'; clone.style.color = '#000'; clone.style.padding = '16px'; clone.style.direction = 'rtl';
+
+            // Remove scroll / max-height constraints so html2canvas captures full table
+            const tableScroll = clone.querySelector('.table-scroll');
+            if (tableScroll) {
+                tableScroll.style.maxHeight = 'none';
+                tableScroll.style.overflow = 'visible';
+            }
+
+            // Ensure the table takes full width and doesn't enforce min-width that breaks layout
+            const table = clone.querySelector('table');
+            if (table) {
+                table.style.minWidth = '0';
+                table.style.width = '100%';
+                table.style.tableLayout = 'auto';
+            }
+
+            // Fix sticky headers which can cause capture issues when element is offscreen
+            clone.querySelectorAll('thead').forEach(h => {
+                h.style.position = 'static';
+            });
+
+            // remove animations/transforms that may interfere
+            clone.querySelectorAll('*').forEach(el => {
+                el.style.animation = 'none';
+                el.style.transition = 'none';
+                el.style.transform = 'none';
+            });
+
+            // place clone offscreen for capture
+            const wrapper = document.createElement('div');
+            wrapper.style.position = 'fixed';
+            wrapper.style.left = '-9999px';
+            wrapper.style.top = '0';
+            wrapper.appendChild(clone);
+            document.body.appendChild(wrapper);
+
+            const preferLandscape = (printArea.scrollWidth && printArea.scrollWidth > 900) || window.innerWidth > 1000;
+            const orientation = preferLandscape ? 'landscape' : 'portrait';
+            const filename = `تقرير_العمال_${new Date().toISOString().slice(0,10)}.pdf`;
+
+            const opt = {
+                margin:       8,
+                filename:     filename,
+                image:        { type: 'jpeg', quality: 1.0 },
+                html2canvas:  {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: false,
+                    logging: false,
+                    scrollY: 0
+                },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: orientation },
+                pagebreak:    { mode: ['css', 'legacy'] }
+            };
+
+            try {
+                showToast('جاري إنشاء الملف...');
+                const uiControls = document.querySelectorAll('.action-btn, .export-section, .btn-gold, .btn-outline');
+                uiControls.forEach(el => el.style.visibility = 'hidden');
+
+                // html2pdf returns a promise
+                html2pdf().set(opt).from(clone).save().then(() => {
+                    showToast('تم إنشاء الملف بنجاح');
+                }).catch(err => {
+                    console.error('خطأ في html2pdf:', err);
+                    showToast('فشل إنشاء PDF داخل التطبيق، سيتم محاولة الطباعة التقليدية');
+                    setTimeout(() => window.print(), 300);
+                }).finally(() => {
+                    uiControls.forEach(el => el.style.visibility = '');
+                    setTimeout(() => { if (wrapper && wrapper.parentNode) document.body.removeChild(wrapper); }, 500);
+                });
+            } catch (e) {
+                console.error('استثناء في exportToPDF:', e);
+                if (wrapper && wrapper.parentNode) document.body.removeChild(wrapper);
+                showToast('حدث خطأ غير متوقع أثناء إنشاء PDF');
+            }
+        }
+
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+
+        window.addEventListener('load', () => {
+            const hasData = loadDataFromStorage();
+            renderTable();
+            updateStats();
+            playSound();
+            if (hasData && workers.length > 0) {
+                setTimeout(() => {
+                    showToast(`تم استرجاع بيانات ${workers.length} عامل بنجاح`);
+                }, 500);
+            }
+        });
+    </script>
+</body>
+</html>
